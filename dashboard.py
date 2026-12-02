@@ -1,5 +1,6 @@
 """The IT Admin's service dashboard: KPIs, charts, team scorecard, SLA breaches and tickets needing attention.
 All numbers come from analytics.py; this file only draws them (Streamlit + Altair charts)."""
+import ui
 import html
 import altair as alt
 import pandas as pd
@@ -56,7 +57,7 @@ def _delta(now_v, prev_v, good_when_up, unit="%", is_rate=False):
 
 
 def _kpi(label, value, delta_html, hint=""):
-    return (f'<div class="kpi2"><div class="kl">{e(label)}</div><div class="kv">{value}</div>{delta_html}'
+    return (f'<div class="kpi2"><div class="kl">{ui.icon(ui.kpi_icon(label), "k-ico")}{e(label)}</div><div class="kv">{value}</div>{delta_html}'
             + (f'<div class="kh">{e(hint)}</div>' if hint else "") + "</div>")
 
 
@@ -69,7 +70,7 @@ def render(names):
 
     # ---------- Header + filters (one row) ----------
     h1, f1, f2, f3 = st.columns([1.6, 1.25, 1.5, 1.05], vertical_alignment="bottom")
-    h1.markdown(f'<div class="dash-title">Service desk dashboard</div>'
+    h1.markdown(f'<div class="dash-title">{ui.icon("dashboard", "t-ico")}Service desk dashboard</div>'
                 f'<div class="dash-sub">As of {db.now():%d %b %Y, %H:%M} JST · demo data</div>',
                 unsafe_allow_html=True)
     period_label = f1.segmented_control("Period", ["7 days", "30 days", "90 days"], default="30 days",

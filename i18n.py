@@ -224,14 +224,14 @@ JA = {
     "Paused while waiting for approval": "承認待ちのため一時停止中",
     "Service targets": "対応目標",
     "Latest update": "最新の更新",
-    "You can check this ticket at any time in the TestBank IT Service Desk.":
-        "このチケットは TestBank IT サービスデスクでいつでも確認できます。",
+    "You can check this ticket at any time in the Bank IT Service Desk.":
+        "このチケットは Bank IT サービスデスクでいつでも確認できます。",
     "Kind regards,": "よろしくお願いいたします。",
     "This is an automated message. Please do not reply to this email. Never share your password with anyone, "
     "including IT.": "このメールは自動送信です。返信しないでください。パスワードは IT 部門を含め、誰にも教えないでください。",
 
     # ---- "How it works" window ----
-    "How the TestBank virtual agent works": "TestBank バーチャルエージェントの仕組み",
+    "How the Bank virtual agent works": "Bank バーチャルエージェントの仕組み",
     "How it works": "仕組み",
     "Safety rules": "安全ルール",
     "Limits of this demo": "このデモの制限事項",

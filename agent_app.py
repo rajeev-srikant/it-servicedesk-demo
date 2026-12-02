@@ -31,10 +31,11 @@ import team_view
 import benefits
 import org
 import insights
+import ui
 
 load_dotenv()
 
-BRAND = "TestBank"
+BRAND = "Bank"
 MINUTES_PER_TICKET = lambda: int(db.get_setting("minutes_per_ticket", "60"))   # IT admin can change it
 st.set_page_config(page_title=f"{BRAND} IT Service Desk", page_icon=":material/support_agent:", layout="wide",
                    initial_sidebar_state="expanded")
@@ -264,7 +265,7 @@ button[data-variant="segmented_control"][aria-checked="true"] { background:var(-
 .st-key-adminnav button[aria-checked="true"] span { font-weight:600; }
 </style>
 """
-st.markdown(CSS.replace("</style>", dashboard.DASH_CSS + "</style>"), unsafe_allow_html=True)
+st.markdown(CSS.replace("</style>", dashboard.DASH_CSS + ui.FLUENT_CSS + "</style>"), unsafe_allow_html=True)
 
 e = html.escape            # makes any text safe to put inside our HTML
 
@@ -279,7 +280,7 @@ def short_name(name):
 
 
 def login_card(text):
-    st.markdown(f'<div class="login"><div class="tb-logo">TB</div><h2>{BRAND} {tr("IT Service Desk")}</h2>'
+    st.markdown(f'<div class="login"><div class="tb-logo">{ui.icon("support_agent")}</div><h2>{BRAND} {tr("IT Service Desk")}</h2>'
                 f'<p>{text}</p></div>', unsafe_allow_html=True)
 
 
@@ -630,14 +631,14 @@ def email_preview(kind, ticket_id):
     if kind in ("updated", "admin_update", "closed"):
         rows.append(("Latest update", last[:200]))
     table = "".join(f"<tr><td>{e(tr(k))}</td><td>{e(str(v))}</td></tr>" for k, v in rows)
-    desk = f'TestBank {tr("IT Service Desk")}'
+    desk = f'Bank {tr("IT Service Desk")}'
     with st.expander(tr("Email preview · to {to}", to=t['requester_email'])):
         st.markdown(f'<div class="mail"><div class="mail-h"><span class="mail-tag">{tr("PREVIEW ONLY · NOT SENT")}</span><br>'
                     f'<b>{tr("From:")}</b> {e(desk)} &lt;it-servicedesk@testbank.com&gt;<br>'
                     f'<b>{tr("To:")}</b> {e(person["name"])} &lt;{e(t["requester_email"])}&gt;<br>'
                     f'<b>{tr("Subject:")}</b> {e(subject)}</div>'
                     f'<div class="mail-b">{e(tr("Dear {name},", name=first))}<br><br>{e(intro)}<table>{table}</table>'
-                    + e(tr("You can check this ticket at any time in the TestBank IT Service Desk.")) + '<br><br>'
+                    + e(tr("You can check this ticket at any time in the Bank IT Service Desk.")) + '<br><br>'
                     + e(tr("Kind regards,")) + f'<br>{e(desk)}</div>'
                     '<div class="mail-f">' + e(tr("This is an automated message. Please do not reply to this email. "
                                                  "Never share your password with anyone, including IT.")) + '</div></div>',
@@ -703,7 +704,7 @@ BADGES = {"code": ("Built into the software", "hw-code"), "ai": ("AI rule · che
           "process": ("Team process", "hw-test")}
 
 
-@st.dialog(tr("How the TestBank virtual agent works"), width="large")
+@st.dialog(tr("How the Bank virtual agent works"), width="large")
 def how_it_works():
     test, test_when = latest_test_result()
     totals = db.usage_totals()
@@ -810,9 +811,9 @@ def go_sharepoint(view=None):
 
 with st.container(key="tbhead"):
     h1, h2, h3, hb, h4 = st.columns([3.4, 1.3, 1.3, 0.8, 2.0], vertical_alignment="center", gap="small")
-    h1.markdown(f'<div class="tb-brand"><div class="tb-logo">TB</div>'
+    h1.markdown(f'<div class="tb-brand"><div class="tb-logo">{ui.icon("support_agent")}</div>'
                 f'<div class="tb-title">{BRAND}<span>{tr("IT Service Desk")}</span></div></div>', unsafe_allow_html=True)
-    h2.markdown(f'<div style="text-align:right"><span class="tb-env">{tr("Demo environment")}</span></div>',
+    h2.markdown(f'<div style="text-align:right"><span class="tb-env">{ui.icon("science")}{tr("Demo environment")}</span></div>',
                 unsafe_allow_html=True)
     with h3, st.container(key="langbox"):        # language switch: English / 日本語
         st.selectbox("Language", ["en", "ja"], key="lang", label_visibility="collapsed",
@@ -956,16 +957,17 @@ def render_chat():
     else:
         hour = db.now().hour
         greet = tr("Good morning") if hour < 12 else tr("Good afternoon") if hour < 18 else tr("Good evening")
-        caps = ["Policy answers with sources", "Ticket status", "Raise & update tickets", "You confirm every action"]
-        st.markdown(f'<div class="card welcome"><h3>'
+        caps = [("Policy answers with sources", "menu_book"), ("Ticket status", "confirmation_number"),
+                ("Raise & update tickets", "edit_note"), ("You confirm every action", "verified_user")]
+        st.markdown(f'<div class="card welcome"><div class="w-text"><h3>'
                     f'{e(tr("{greet}, {name}", greet=greet, name=short_name(me["name"]).split()[0]))}</h3>'
                     '<p>' + e(tr("I'm your IT virtual agent. Ask me about IT policies, check on your tickets, or tell me "
                                  "about a problem and I'll raise a ticket for you. I always ask before I change anything."))
                     + '</p>'
-                    '<div class="caps">' + "".join(f'<span class="cap">{e(tr(c))}</span>' for c in caps)
-                    + (f'<span class="cap">{e(tr("Chats are saved for {days} days", days=RETENTION_DAYS))}</span>'
+                    '<div class="caps">' + "".join(f'<span class="cap">{ui.icon(i)}{e(tr(c))}</span>' for c, i in caps)
+                    + (f'<span class="cap">{ui.icon("history")}{e(tr("Chats are saved for {days} days", days=RETENTION_DAYS))}</span>'
                        if HISTORY_ON else "")
-                    + '</div></div>', unsafe_allow_html=True)
+                    + f'</div></div><div class="w-art">{ui.WELCOME_ART}</div></div>', unsafe_allow_html=True)
         top = [] if is_admin else trending.most_asked(LANG)       # employees: what colleagues ask most this week
         if len(top) >= 3:
             st.markdown(f'<div class="section-title">{tr("Most asked this week")}</div>', unsafe_allow_html=True)
@@ -978,7 +980,7 @@ def render_chat():
         with st.container(key="chips"):
             cols = st.columns(2)
             for i, ex in enumerate(examples):
-                if cols[i % 2].button(ex, key=f"ex{i}", width="stretch", help=helps[i]):
+                if cols[i % 2].button(ex, key=f"ex{i}", width="stretch", help=helps[i], icon=ui.topic_icon(ex)):
                     clicked = ex
 
     live = live_status()                              # first, so a just-ended live chat shows up in order
@@ -1213,7 +1215,7 @@ def needs_attention_cards(limit=None):
 
 def page_tickets():
     df = an.tickets_frame(names)
-    st.markdown('<div class="dash-title">All tickets</div><div class="dash-sub">Filter, search and open any ticket. '
+    st.markdown('<div class="dash-title">' + ui.icon("confirmation_number", "t-ico") + 'All tickets</div><div class="dash-sub">Filter, search and open any ticket. '
                 'To change a ticket, ask the assistant (you confirm every change).</div>', unsafe_allow_html=True)
     st.write("")
     f1, f2, f3, f4, f5 = st.columns([1.9, 1.3, 1.3, 1.1, 1.5], vertical_alignment="bottom")
@@ -1440,7 +1442,7 @@ def live_feed_agent(tid):
 
 
 def page_live():
-    st.markdown('<div class="dash-title">Live chats</div><div class="dash-sub">Employees who clicked "Talk to a person". '
+    st.markdown('<div class="dash-title">' + ui.icon("forum", "t-ico") + 'Live chats</div><div class="dash-sub">Employees who clicked "Talk to a person". '
                 'Join a chat to reply to them directly; the AI assistant stays out of the conversation.</div>',
                 unsafe_allow_html=True)
     st.write("")
@@ -1527,7 +1529,7 @@ def live_alert(current_page):
 
 def page_sharepoint():
     live = sharepoint.is_live()
-    st.markdown(f'<div class="dash-title">SharePoint integration</div><div class="dash-sub">The agent reads and writes '
+    st.markdown(f'<div class="dash-title">{ui.icon("share", "t-ico")}SharePoint integration</div><div class="dash-sub">The agent reads and writes '
                 f'tickets as items of the SharePoint List “{e(sharepoint.LIST_NAME)}” through Microsoft Graph. '
                 f'Mode: <b>{e(sharepoint.mode_label())}</b>'
                 + ('' if live else ' · requests are recorded here, not sent') + '</div>', unsafe_allow_html=True)
@@ -1653,7 +1655,7 @@ def page_sharepoint():
 
 
 def page_kb():
-    st.markdown('<div class="dash-title">Knowledge base</div><div class="dash-sub">Fixes from resolved tickets become '
+    st.markdown('<div class="dash-title">' + ui.icon("menu_book", "t-ico") + 'Knowledge base</div><div class="dash-sub">Fixes from resolved tickets become '
                 'articles the agent suggests to the next person with the same problem. IT approves every article '
                 'first.</div>', unsafe_allow_html=True)
     arrow = '<span class="sp-arrow">→</span>'
@@ -1767,7 +1769,7 @@ def page_kb():
 
 
 def page_incidents():
-    st.markdown('<div class="dash-title">Incidents</div><div class="dash-sub">When many people report the same problem in '
+    st.markdown('<div class="dash-title">' + ui.icon("crisis_alert", "t-ico") + 'Incidents</div><div class="dash-sub">When many people report the same problem in '
                 'a short time, it is probably one outage. Declare it once: the agent then tells everyone it is a known '
                 'issue instead of opening more tickets.</div>', unsafe_allow_html=True)
     window, threshold = incidents.settings()
@@ -1862,7 +1864,8 @@ else:                                                     # IT admin: full-width
     if st.session_state.pop("goto_inc", False):
         st.session_state.nav = "Incidents"
     with st.container(key="adminnav"):
-        NAV = st.segmented_control("Admin menu", PAGES, key="nav", format_func=tr,
+        NAV = st.segmented_control("Admin menu", PAGES, key="nav",
+                                   format_func=lambda p: f":material/{ui.NAV_ICONS.get(p, 'circle')}: {tr(p)}",
                                    label_visibility="collapsed") or "Dashboard"
     live_alert(NAV)
     if NAV == "Dashboard":

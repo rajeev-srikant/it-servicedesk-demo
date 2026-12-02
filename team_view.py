@@ -5,6 +5,7 @@
 - Simple actions: reply to the user, resolve
 The employee who raised the ticket gets an in-app notification for every reply or resolution.
 """
+import ui
 import html
 
 import streamlit as st
@@ -41,7 +42,7 @@ def _lvl(level):
 
 def render(user, team, employees, names, client):
     st.markdown(CSS, unsafe_allow_html=True)
-    st.markdown(f'<div class="dash-title">{e(tr("{team} queue", team=team))}</div>'
+    st.markdown(f'<div class="dash-title">{ui.icon("groups", "t-ico")}{e(tr("{team} queue", team=team))}</div>'
                 f'<div class="dash-sub">{e(tr("Open tickets for your team, most urgent first. The AI warns you before a ticket misses its target."))}</div>',
                 unsafe_allow_html=True)
     if st.button(tr("Run SLA check now"), icon=":material/notifications_active:",
@@ -55,9 +56,9 @@ def render(user, team, employees, names, client):
     tickets.sort(key=sla_alerts.urgency)
     levels = [sla_alerts._state(t)[0] for t in tickets]
     st.markdown('<div class="tv-kpis">'
-                f'<div class="tv-kpi"><b>{len(tickets)}</b><span>{e(tr("Open tickets"))}</span></div>'
-                f'<div class="tv-kpi"><b style="color:#B54708">{levels.count("at_risk")}</b><span>{e(tr("At risk"))}</span></div>'
-                f'<div class="tv-kpi"><b style="color:#B42318">{levels.count("breached")}</b><span>{e(tr("Breached"))}</span></div>'
+                f'<div class="tv-kpi">{ui.icon("inbox", "k-big")}<b>{len(tickets)}</b><span>{e(tr("Open tickets"))}</span></div>'
+                f'<div class="tv-kpi">{ui.icon("schedule", "k-big k-warn")}<b style="color:#B54708">{levels.count("at_risk")}</b><span>{e(tr("At risk"))}</span></div>'
+                f'<div class="tv-kpi">{ui.icon("error", "k-big k-bad")}<b style="color:#B42318">{levels.count("breached")}</b><span>{e(tr("Breached"))}</span></div>'
                 '</div>', unsafe_allow_html=True)
 
     left, right = st.columns([1.35, 1], gap="large")

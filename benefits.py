@@ -7,6 +7,7 @@ No invented results on this page. Every number is one of three things:
 Part 1 "What could this be worth for you?" = calculator with three scenarios.
 Part 2 "What the pilot will prove"          = scorecard of targets, filled with real data during the pilot.
 """
+import ui
 import html
 import altair as alt
 import pandas as pd
@@ -15,7 +16,7 @@ from i18n import tr
 
 e = html.escape
 INK, INK2, GRID = "#1B2430", "#5B6B7F", "#EEF0F3"
-NAVY, ORANGE, TODAY = "#1F4E8C", "#E07A2E", "#B8C2CE"
+NAVY, ORANGE, TODAY = "#0F6CBD", "#E07A2E", "#B8C2CE"
 FONT = "IBM Plex Sans, Noto Sans JP, Segoe UI, Arial, sans-serif"
 
 FTE_HOURS = 1800             # working hours of one full-time person in a year
@@ -39,7 +40,7 @@ CSS = """<style>
 .bn-secsub { font-size:13px; color:#5B6B7F; margin-bottom:12px; }
 .bn-scen { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin:6px 0 14px; }
 .bn-card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px 18px; }
-.bn-card.mid { border:2px solid #1F4E8C; }
+.bn-card.mid { border:2px solid #0F6CBD; }
 .bn-name { font-size:13px; font-weight:600; color:#5B6B7F; letter-spacing:.3px; }
 .bn-pct { font-size:13px; color:#5B6B7F; margin-bottom:8px; }
 .bn-big { font-size:30px; font-weight:600; color:#1B2430; line-height:1.15; }
@@ -68,7 +69,7 @@ def _yen(v):
 
 def render():
     st.markdown(CSS, unsafe_allow_html=True)
-    st.markdown(f'<div class="dash-title" style="margin-bottom:14px">{e(tr("Business value"))}</div>',
+    st.markdown(f'<div class="dash-title" style="margin-bottom:14px">{ui.icon("trending_up", "t-ico")}{e(tr("Business value"))}</div>',
                 unsafe_allow_html=True)
 
     # ================================================================ 1. calculator
